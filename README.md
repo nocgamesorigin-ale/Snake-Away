@@ -1,6 +1,6 @@
 # Snake Away (bản web chơi thử)
 
-Chạm rắn để nó thoát ra và ăn quả táo cùng màu. Số trên táo là số đốt rắn cần để ăn hết; rắn dài hơn thì tách đôi, phần dư về ô chờ. Rắn chưa có táo hợp màu thì cuộn tròn ở ô chờ; đầy ô chờ là thua.
+Chạm rắn để nó thoát ra và ăn quả táo cùng màu. Số trên táo là số đốt rắn cần để ăn hết; hết quả mà rắn chưa no thì cả con về ô chờ cuộn tròn, có quả cùng màu mới lại ra ăn tiếp. Rắn chưa có táo hợp màu thì cuộn tròn ở ô chờ; đầy ô chờ là thua.
 
 - **Chơi ngay:** https://nocgamesorigin-ale.github.io/Snake-Away/
 - 877 màn thường và 100 màn khó, 5 đạo cụ: Gợi ý, Búa, Đổi táo, Chổi, Đóng băng.
