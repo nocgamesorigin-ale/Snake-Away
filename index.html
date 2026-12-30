@@ -39,12 +39,12 @@ addEventListener('resize', fit); addEventListener('orientationchange', () => set
 for (const e of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventListener(e, x => x.preventDefault());
 function fail(t) { load.className = 'bad'; msg.textContent = t; }
 const cfg = {
-  dataUrl: 'Build/d698ebb477e2b7cff0cfd54f7547b560.data.unityweb', frameworkUrl: 'Build/be3a3506f09254bcb80cc12228a8218a.framework.js.unityweb', codeUrl: 'Build/f78739811de9764b8fa89f7a85c72289.wasm.unityweb', streamingAssetsUrl: 'StreamingAssets',
+  dataUrl: 'Build/78ab0078505bd52ed21e564b01bc787e.data.unityweb', frameworkUrl: 'Build/4b47aadeea83597c379eab29e4def983.framework.js.unityweb', codeUrl: 'Build/29d300a43f7a66fa1c9bbbdd097f5442.wasm.unityweb', streamingAssetsUrl: 'StreamingAssets',
   companyName: "yuanmu", productName: "Snake Rocks (test)", productVersion: "0.9.9",
   devicePixelRatio: Math.min(devicePixelRatio || 1, 2), autoSyncPersistentDataPath: true,
   showBanner: (t, k) => { console[k === 'error' ? 'error' : 'warn'](t); if (k === 'error') fail('Something went wrong. Please reload the page.'); }
 };
-const js = document.createElement('script'); js.src = 'Build/71826d540da979bafa0c9f7562b91c57.loader.js';
+const js = document.createElement('script'); js.src = 'Build/22211292b90b25af598c7e54765e26f6.loader.js';
 js.onload = () => createUnityInstance(canvas, cfg, p => { bar.style.width = Math.round(p * 100) + '%'; msg.textContent = p < .9 ? 'Loading… ' + Math.round(p / .9 * 100) + '%' : 'Starting…'; })
   .then(u => { window.unityInstance = u; document.body.className = 'on'; canvas.focus(); })
   .catch(e => { console.error(e); fail(/webgl/i.test(e) ? 'This browser cannot run the game. Please try Chrome or Safari.' : 'Could not load the game. Please check your connection and reload.'); });
