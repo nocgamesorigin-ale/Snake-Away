@@ -1,4 +1,4 @@
-# Snake Away (bản web chơi thử)
+# GOGO Snake Jam (bản web chơi thử)
 
 Chạm rắn để nó thoát ra và ăn quả táo cùng màu. Số trên táo là số đốt rắn cần để ăn hết; hết quả mà rắn chưa no thì cả con về ô chờ cuộn tròn, có quả cùng màu mới lại ra ăn tiếp. Rắn chưa có táo hợp màu thì cuộn tròn ở ô chờ; đầy ô chờ là thua.
 
