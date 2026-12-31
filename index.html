@@ -12,21 +12,22 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#2f6b3a;font:700 17px/1.4 system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#blur{position:fixed;inset:-40px;background:url(nen.webp) center/cover;filter:blur(22px) brightness(.62)}
-#stage{position:fixed;left:50%;top:0;transform:translateX(-50%);overflow:hidden;background:url(nen.webp) center/cover}
+div#blur{position:fixed;inset:-40px;background:url(nen.webp) center/cover;filter:blur(22px) brightness(.62)}
+div#stage{position:fixed;left:50%;top:0;transform:translateX(-50%);overflow:hidden;background:url(nen.webp) center/cover}
 canvas{display:block;width:100%;height:100%;outline:0;touch-action:none;opacity:0;transition:opacity .35s}
 .on canvas{opacity:1}
-#load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 12% 16%;gap:14px;text-align:center;text-shadow:0 2px 4px #0008}
-#load img{position:absolute;left:50%;top:14%;width:62%;max-width:330px;transform:translateX(-50%)}
-#bar{width:100%;height:20px;border-radius:12px;background:#5b3a1e;border:3px solid #8a5a2c;overflow:hidden}
-#bar i{display:block;height:100%;width:0;background:linear-gradient(#ffd95a,#ff9d1e);border-radius:8px;transition:width .25s}
-#msg{min-height:1.4em}
+div#load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 12% 16%;gap:14px;text-align:center;text-shadow:0 2px 4px #0008}
+div#load img{position:absolute;left:50%;top:14%;width:62%;max-width:330px;transform:translateX(-50%)}
+div#bar{width:100%;height:20px;border-radius:12px;background:#5b3a1e;border:3px solid #8a5a2c;overflow:hidden}
+div#bar i{display:block;height:100%;width:0;background:linear-gradient(#ffd95a,#ff9d1e);border-radius:8px;transition:width .25s}
+div#msg{min-height:1.4em}
 .on #load{display:none}
-#load.bad #bar{display:none}#load.bad #msg{background:#0009;padding:14px 18px;border-radius:14px}
+div#load.bad #bar{display:none}#load.bad #msg{background:#0009;padding:14px 18px;border-radius:14px}
+div#safe{position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 </style>
 </head>
 <body>
-<div id="blur"></div>
+<div id="blur"></div><div id="safe"></div>
 <div id="stage">
   <canvas id="unity-canvas" tabindex="-1"></canvas>
   <div id="load"><img src="logo.webp" alt=""><div id="bar"><i></i></div><div id="msg">Loading…</div></div>
@@ -34,19 +35,29 @@ canvas{display:block;width:100%;height:100%;outline:0;touch-action:none;opacity:
 <script>
 const stage = document.getElementById('stage'), load = document.getElementById('load'), bar = document.querySelector('#bar i'), msg = document.getElementById('msg'), canvas = document.getElementById('unity-canvas');
 // Khung không bao giờ rộng hơn 9:16: popup gốc thiết kế cho điện thoại dọc, rộng hơn thì nút bị trôi ra ngoài.
-function fit() { const w = innerWidth, h = innerHeight; stage.style.height = h + 'px'; stage.style.width = Math.min(w, Math.round(h * .5625)) + 'px'; }
-addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250)); fit();
+// Chiều cao lấy theo phần nhìn thấy thật (visualViewport): trên iPhone, innerHeight có lúc tính cả phần nằm dưới thanh công cụ Safari làm game tụt xuống.
+const safe = document.getElementById('safe'); let unity, sent;
+function fit() {
+  if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; // bàn phím đang mở
+  const v = window.visualViewport, w = innerWidth, h = v && Math.abs(v.scale - 1) < .01 ? Math.min(innerHeight, Math.round(v.height)) : innerHeight;
+  scrollTo(0, 0); stage.style.height = h + 'px'; stage.style.width = Math.min(w, Math.round(h * .5625)) + 'px';
+  const c = getComputedStyle(safe), s = [c.paddingTop, c.paddingBottom].map(x => (parseFloat(x) / h || 0).toFixed(4)).join(); // tai thỏ và vạch Home, tỉ lệ chiều cao
+  if (unity && s !== sent) unity.SendMessage('SafeEdge', 'Web', sent = s);
+}
+const later = () => { fit(); setTimeout(fit, 250); setTimeout(fit, 700); };
+for (const e of ['resize', 'orientationchange', 'pageshow', 'focusout']) addEventListener(e, later);
+window.visualViewport?.addEventListener('resize', later); document.addEventListener('visibilitychange', later); later();
 for (const e of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventListener(e, x => x.preventDefault());
 function fail(t) { load.className = 'bad'; msg.textContent = t; }
 const cfg = {
-  dataUrl: 'Build/7993adfc782307dcdc3ac67c926b8b36.data.unityweb', frameworkUrl: 'Build/3b6773cd84fd9787d383cda625c36a42.framework.js.unityweb', codeUrl: 'Build/f943eaacb239c0ffddf9b98b56aadfec.wasm.unityweb', streamingAssetsUrl: 'StreamingAssets',
+  dataUrl: 'Build/29b2761ecc28244e76236d7aa067f55a.data.unityweb', frameworkUrl: 'Build/ea4598707efcd0f59a28f9c72bc872f9.framework.js.unityweb', codeUrl: 'Build/60dc955b601ac8edc14f5e6512813376.wasm.unityweb', streamingAssetsUrl: 'StreamingAssets',
   companyName: "yuanmu", productName: "Snake Rocks (test)", productVersion: "0.9.9",
   devicePixelRatio: Math.min(devicePixelRatio || 1, 2), autoSyncPersistentDataPath: true,
   showBanner: (t, k) => { console[k === 'error' ? 'error' : 'warn'](t); if (k === 'error') fail('Something went wrong. Please reload the page.'); }
 };
-const js = document.createElement('script'); js.src = 'Build/c4e566cfd81f180cb607fcf12cd4b081.loader.js';
+const js = document.createElement('script'); js.src = 'Build/716f6ed54efa6c853d72b7e46e1d4d37.loader.js';
 js.onload = () => createUnityInstance(canvas, cfg, p => { bar.style.width = Math.round(p * 100) + '%'; msg.textContent = p < .9 ? 'Loading… ' + Math.round(p / .9 * 100) + '%' : 'Starting…'; })
-  .then(u => { window.unityInstance = u; document.body.className = 'on'; canvas.focus(); })
+  .then(u => { window.unityInstance = unity = u; fit(); document.body.className = 'on'; canvas.focus(); })
   .catch(e => { console.error(e); fail(/webgl/i.test(e) ? 'This browser cannot run the game. Please try Chrome or Safari.' : 'Could not load the game. Please check your connection and reload.'); });
 js.onerror = () => fail('Could not load the game. Please check your connection and reload.');
 document.body.appendChild(js);
